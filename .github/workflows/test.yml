@@ -1,0 +1,25 @@
+name: Proxmox plugin tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ['3.11', '3.14']
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: Microck/raft
+          ref: ee6e7daf0287a1e365a6bb9dbb81e33a084c6c2f
+          path: raft
+          persist-credentials: false
+      - run: python -m unittest discover -v
+        env:
+          RAFT_TEST_CLI: ${{ github.workspace }}/raft/raft.py
+      - run: python -m pip install . && raft-proxmox --config /does/not/exist describe
